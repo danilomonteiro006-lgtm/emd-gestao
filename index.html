@@ -723,30 +723,21 @@
       try {
         if (authMode === 'cadastro') {
           if (!nomeLoja) throw new Error('Informe o nome da sua loja.');
-          const { data, error } = await db.auth.signUp({ email, password });
+          const { data, error } = await db.auth.signUp({
+            email,
+            password,
+            options: { data: { nome_loja: nomeLoja } }
+          });
           if (error) throw error;
           if (!data.user) throw new Error('Não foi possível criar o usuário.');
 
-          // Cria a loja com 7 dias de teste grátis
-          const vencimento = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-          const { data: lojaCriada, error: errLoja } = await db
-            .from('lojas')
-            .insert([{
-              nome_loja: nomeLoja,
-              status_assinatura: 'teste',
-              data_vencimento: vencimento
-            }])
-            .select()
-            .single();
-          if (errLoja) throw errLoja;
-
-          const { error: errVinc } = await db
-            .from('usuarios_loja')
-            .insert([{ user_id: data.user.id, loja_id: lojaCriada.id, papel: 'admin' }]);
-          if (errVinc) throw errVinc;
-
-          toast('Loja criada com sucesso! Seus 7 dias grátis começaram.');
-          await iniciarSessao(data.user);
+          // Loja e vínculo em usuarios_loja são criados automaticamente pelo gatilho no Supabase (handle_new_user_loja)
+          if (data?.session) {
+            toast('Loja criada com sucesso! Seus 7 dias grátis começaram.');
+            await iniciarSessao(data.user);
+          } else {
+            toast('Conta criada! Confirme seu e-mail para ativar os 7 dias grátis e entrar.');
+          }
         } else {
           const { data, error } = await db.auth.signInWithPassword({ email, password });
           if (error) throw error;
@@ -773,6 +764,12 @@
 
     async function iniciarSessao(user) {
       currentUser = user;
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        toast('Confirme seu e-mail para concluir o acesso à loja.', 'erro');
+        return;
+      }
+
       const { data: vinculo, error: errVinc } = await db
         .from('usuarios_loja')
         .select('loja_id')
@@ -798,7 +795,6 @@
       currentLoja = loja;
       document.getElementById('authScreen').classList.add('hidden');
 
-      // Verifica se a assinatura está expirada ou bloqueada
       const agora = new Date();
       const venc = loja.data_vencimento ? new Date(loja.data_vencimento) : null;
       const estaBloqueado = loja.status_assinatura === 'bloqueado' || (venc && venc < agora);
@@ -814,7 +810,6 @@
       document.getElementById('blockedScreen').classList.add('hidden');
       document.getElementById('appContainer').classList.remove('hidden');
 
-      // Atualiza cabeçalho e configurações
       document.getElementById('headerNomeLoja').textContent = loja.nome_loja;
       document.getElementById('headerSubtituloLoja').textContent = loja.subtitulo || 'Manutenção, Vendas & Estoque';
       document.getElementById('cfgNomeLoja').value = loja.nome_loja || '';
@@ -826,7 +821,6 @@
       document.getElementById('bkpUserEmail').textContent = user.email;
       document.getElementById('bkpLojaId').textContent = loja.id;
 
-      // Faixa de aviso de teste / proximidade de vencimento
       const banner = document.getElementById('bannerAssinatura');
       if (venc) {
         const diasRestantes = Math.ceil((venc - agora) / (1000 * 60 * 60 * 24));
@@ -1485,7 +1479,6 @@
       } finally { event.target.value = ''; }
     }
 
-    // Inicializa checando se já existe sessão ativa
     (async () => {
       const { data: { session } } = await db.auth.getSession();
       if (session?.user) {
