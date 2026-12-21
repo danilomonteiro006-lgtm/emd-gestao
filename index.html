@@ -490,3 +490,1156 @@
             <table class="w-full text-left text-sm">
               <thead class="bg-[#090d14] text-slate-400 text-xs uppercase">
                 <tr>
+                  <th class="px-4 py-2.5">Produto</th>
+                  <th class="px-4 py-2.5">Categoria</th>
+                  <th class="px-4 py-2.5">Custo</th>
+                  <th class="px-4 py-2.5">Venda</th>
+                  <th class="px-4 py-2.5">Lucro Unit.</th>
+                  <th class="px-4 py-2.5">Estoque</th>
+                  <th class="px-4 py-2.5 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="produtosTbody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: MANUTENÇÃO / ORÇAMENTOS -->
+      <section id="sec-servicos" class="hidden space-y-6">
+        <div class="card p-5 rounded-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-lg text-white">Novo Orçamento / Ordem de Serviço</h2>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 bg-[#090c12] px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
+              <input type="checkbox" id="osOcultarDetalhes" class="accent-blue-500" />
+              Ocultar valores detalhados no PDF (mostrar apenas valor final ao cliente)
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nome / Razão Social *</label>
+              <input type="text" id="osCliente" placeholder="Ex: João Silva ou Empresa LTDA" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">CPF / CNPJ (Opcional)</label>
+              <input type="text" id="osCpfCnpj" placeholder="000.000.000-00" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Telefone / WhatsApp</label>
+              <input type="text" id="osTelefone" placeholder="(85) 99999-9999" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Status</label>
+              <select id="osStatus" class="input-dark w-full rounded-lg px-3 py-2 text-sm">
+                <option value="Orçamento">Orçamento</option>
+                <option value="Em Manutenção">Em Manutenção</option>
+                <option value="Pronto">Pronto</option>
+                <option value="Entregue">Entregue</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Aparelho / Modelo *</label>
+              <input type="text" id="osAparelho" placeholder="Ex: Samsung Tab A9" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Relato do Cliente</label>
+              <input type="text" id="osDefeito" placeholder="Ex: Tela quebrada, não liga, caiu na água..." class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-lg bg-[#090c12] border border-slate-800 space-y-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-400">Composição do Orçamento (Peça + Custos Extras + Serviço)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+              <input type="text" id="osItemDesc" placeholder="Descrição do serviço / peça" class="input-dark sm:col-span-2 rounded-lg px-3 py-2 text-sm" />
+              <input type="number" step="0.01" id="osItemPeca" placeholder="Peça R$" class="input-dark rounded-lg px-3 py-2 text-sm" />
+              <input type="number" step="0.01" id="osItemExtra" placeholder="Extras R$" class="input-dark rounded-lg px-3 py-2 text-sm" />
+              <input type="number" step="0.01" id="osItemServico" placeholder="Serviço R$" class="input-dark rounded-lg px-3 py-2 text-sm" />
+              <button onclick="adicionarItemOS()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700">+ Incluir</button>
+            </div>
+            <div id="osItensLista" class="space-y-1 text-sm"></div>
+            <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-slate-800">
+              <span class="text-sm font-bold text-white">Total do Orçamento: <span id="osTotalDisplay" class="text-emerald-400">R$ 0,00</span></span>
+              <button onclick="salvarOS()" class="btn-primary-blue px-5 py-2 rounded-lg font-bold text-sm transition">💾 Salvar Orçamento / OS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 rounded-xl">
+          <h3 class="font-bold text-base text-white mb-4">Orçamentos / Ordens de Serviço Registradas</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#090d14] text-slate-400 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-2.5">Data</th>
+                  <th class="px-4 py-2.5">Cliente</th>
+                  <th class="px-4 py-2.5">Aparelho / Relato</th>
+                  <th class="px-4 py-2.5">Itens</th>
+                  <th class="px-4 py-2.5">Total</th>
+                  <th class="px-4 py-2.5">Status</th>
+                  <th class="px-4 py-2.5 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="servicosTbody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: CLIENTES -->
+      <section id="sec-clientes" class="hidden space-y-6">
+        <div class="card p-5 rounded-xl">
+          <h2 class="font-bold text-lg text-white mb-4">Cadastrar Novo Cliente</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nome Completo *</label>
+              <input type="text" id="cliNome" placeholder="Nome do cliente" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Telefone / WhatsApp</label>
+              <input type="text" id="cliTelefone" placeholder="(85) 99999-9999" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Observações / Aparelhos</label>
+              <input type="text" id="cliObs" placeholder="Ex: Cliente recorrente, iPhone 13" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button onclick="salvarCliente()" class="btn-primary-blue px-5 py-2 rounded-lg font-bold text-sm transition">💾 Salvar Cliente</button>
+          </div>
+        </div>
+
+        <div class="card p-5 rounded-xl">
+          <h3 class="font-bold text-base text-white mb-4">Lista de Clientes</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#090d14] text-slate-400 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-2.5">Nome</th>
+                  <th class="px-4 py-2.5">Telefone</th>
+                  <th class="px-4 py-2.5">Observações</th>
+                  <th class="px-4 py-2.5 text-right">Excluir</th>
+                </tr>
+              </thead>
+              <tbody id="clientesTbody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: MINHA LOJA & PLANO -->
+      <section id="sec-config" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 card p-6 rounded-xl space-y-4">
+            <h2 class="font-bold text-lg text-white">🏪 Dados da Minha Loja (Aparece no Painel e PDF)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Nome da Loja *</label>
+                <input type="text" id="cfgNomeLoja" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Subtítulo / Segmento</label>
+                <input type="text" id="cfgSubtitulo" placeholder="Manutenção de Celulares, Vendas & Estoque" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Telefone / WhatsApp</label>
+                <input type="text" id="cfgTelefone" placeholder="(85) 99999-9999" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">CNPJ (Opcional)</label>
+                <input type="text" id="cfgCnpj" placeholder="00.000.000/0001-00" class="input-dark w-full rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button onclick="salvarConfigLoja()" class="btn-primary-blue px-5 py-2.5 rounded-lg font-bold text-sm transition">💾 Salvar Dados da Loja</button>
+            </div>
+          </div>
+
+          <div class="card card-tech p-6 rounded-xl space-y-4">
+            <h3 class="font-bold text-base text-white">💳 Minha Assinatura</h3>
+            <div class="p-4 rounded-xl bg-[#090c12] border border-slate-800 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Status:</span>
+                <span id="cfgStatusPlano" class="font-bold text-blue-400 uppercase">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Plano:</span>
+                <span id="cfgNomePlano" class="font-semibold text-white">Básico (R$ 79/mês)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Vencimento:</span>
+                <span id="cfgVencimentoPlano" class="font-semibold text-emerald-400">-</span>
+              </div>
+            </div>
+            <button onclick="abrirModalPagamento()" class="btn-primary-blue w-full py-2.5 rounded-lg font-bold text-sm transition">
+              Renovar / Assinar Plano
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 7: BACKUP & SEGURANÇA -->
+      <section id="sec-backup" class="hidden space-y-6">
+        <div class="card p-6 rounded-xl space-y-4">
+          <h2 class="font-bold text-lg text-white">🛡️ Blindagem de Dados (Nuvem + Cópia Local)</h2>
+          <p class="text-sm text-slate-400">
+            Todos os dados desta loja estão isolados e gravados automaticamente no <strong>Supabase</strong> na nuvem.
+          </p>
+          <div class="p-4 rounded-lg bg-[#090c12] border border-slate-800 text-xs text-slate-300 space-y-1">
+            <p><strong>Usuário Logado:</strong> <span id="bkpUserEmail" class="text-blue-400">-</span></p>
+            <p><strong>ID da Loja (Isolamento RLS):</strong> <span id="bkpLojaId" class="text-emerald-400">-</span></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="p-5 rounded-xl bg-[#090c12] border border-slate-800 space-y-3">
+              <h3 class="font-bold text-white text-base">📥 Baixar Cópia de Segurança (JSON)</h3>
+              <p class="text-xs text-slate-400">Gera um arquivo com todos os produtos, vendas, clientes e ordens de serviço da sua loja.</p>
+              <button onclick="exportarBackup()" class="btn-primary-blue px-4 py-2.5 rounded-lg font-bold text-sm transition">Exportar Backup Completo</button>
+            </div>
+            <div class="p-5 rounded-xl bg-[#090c12] border border-slate-800 space-y-3">
+              <h3 class="font-bold text-white text-base">📤 Restaurar Backup (JSON)</h3>
+              <p class="text-xs text-slate-400">Importa um arquivo de backup JSON diretamente para a sua loja no Supabase.</p>
+              <input type="file" id="arquivoBackup" accept=".json" onchange="importarBackup(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/90 bg-[#06080d] py-4 mt-8">
+      <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div class="flex items-center gap-1.5">
+          <span class="font-black text-white">E'MD</span>
+          <span class="font-extrabold text-blue-500">GESTÃO</span>
+          <span>— Sistema SaaS em Nuvem</span>
+        </div>
+        <span>Dados isolados e protegidos (Supabase RLS)</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://pddgermdofwjgsapvyyj.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_BtLmFsIFM8BEnZaCDBBDWg_9HrNI2AI';
+    const CRIAR_PIX_URL = `${SUPABASE_URL}/functions/v1/criar-pix`;
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let authMode = 'login';
+    let currentUser = null;
+    let currentLoja = null;
+    let produtos = [];
+    let clientes = [];
+    let servicos = [];
+    let vendas = [];
+    let carrinho = [];
+    let itensOS = [];
+    let periodoFiltro = 'todos';
+
+    const moeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const dataFmt = (iso) => iso ? new Date(iso).toLocaleDateString('pt-BR') : '-';
+    const hojeISO = () => new Date().toISOString().slice(0, 10);
+
+    document.getElementById('dataRefFiltro').value = hojeISO();
+    document.getElementById('vendaData').value = hojeISO();
+
+    function toast(msg, tipo = 'ok') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-[100] px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium ${
+        tipo === 'erro' ? 'bg-red-950 border-red-700 text-red-200' : 'bg-blue-950 border-blue-600 text-blue-100'
+      }`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isCadastro = mode === 'cadastro';
+      document.getElementById('campoNomeLoja').classList.toggle('hidden', !isCadastro);
+      document.getElementById('authNomeLoja').required = isCadastro;
+      document.getElementById('btnAuthSubmit').textContent = isCadastro ? 'Criar Loja (7 Dias Grátis)' : 'Entrar no Painel';
+      document.getElementById('btnModeLogin').className = `py-2 rounded-lg text-xs font-bold transition ${!isCadastro ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('btnModeCadastro').className = `py-2 rounded-lg text-xs font-bold transition ${isCadastro ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`;
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnAuthSubmit');
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const nomeLoja = document.getElementById('authNomeLoja').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = authMode === 'cadastro' ? 'Criando sua loja...' : 'Entrando...';
+      try {
+        if (authMode === 'cadastro') {
+          if (!nomeLoja) throw new Error('Informe o nome da sua loja.');
+          const { data, error } = await db.auth.signUp({
+            email,
+            password,
+            options: { data: { nome_loja: nomeLoja } }
+          });
+          if (error) throw error;
+          if (!data.user) throw new Error('Não foi possível criar o usuário.');
+
+          if (data?.session) {
+            toast('Loja criada com sucesso! Seus 7 dias grátis começaram.');
+            await iniciarSessao(data.user);
+          } else {
+            toast('Conta criada! Confirme seu e-mail para ativar os 7 dias grátis e entrar.');
+          }
+        } else {
+          const { data, error } = await db.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          toast('Bem-vindo de volta!');
+          await iniciarSessao(data.user);
+        }
+      } catch (err) {
+        toast('Erro: ' + err.message, 'erro');
+      } finally {
+        btn.disabled = false;
+        setAuthMode(authMode);
+      }
+    }
+
+    async function sairDaConta() {
+      await db.auth.signOut();
+      currentUser = null;
+      currentLoja = null;
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('blockedScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      toast('Você saiu da sua conta.');
+    }
+
+    async function iniciarSessao(user) {
+      currentUser = user;
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        toast('Confirme seu e-mail para concluir o acesso à loja.', 'erro');
+        return;
+      }
+
+      const { data: vinculo, error: errVinc } = await db
+        .from('usuarios_loja')
+        .select('loja_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (errVinc || !vinculo) {
+        toast('Nenhuma loja vinculada a este usuário. Crie uma nova conta ou vincule no Supabase.', 'erro');
+        return;
+      }
+
+      const { data: loja, error: errLoja } = await db
+        .from('lojas')
+        .select('*')
+        .eq('id', vinculo.loja_id)
+        .single();
+
+      if (errLoja || !loja) {
+        toast('Erro ao carregar dados da loja.', 'erro');
+        return;
+      }
+
+      currentLoja = loja;
+      document.getElementById('authScreen').classList.add('hidden');
+
+      const agora = new Date();
+      const venc = loja.data_vencimento ? new Date(loja.data_vencimento) : null;
+      const estaBloqueado = loja.status_assinatura === 'bloqueado' || (venc && venc < agora);
+
+      if (estaBloqueado) {
+        document.getElementById('appContainer').classList.add('hidden');
+        document.getElementById('blockedScreen').classList.remove('hidden');
+        document.getElementById('blockedLojaNome').textContent = loja.nome_loja;
+        document.getElementById('blockedVencimento').textContent = `Vencido em: ${venc ? venc.toLocaleDateString('pt-BR') : '-'}`;
+        return;
+      }
+
+      document.getElementById('blockedScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+
+      document.getElementById('headerNomeLoja').textContent = loja.nome_loja;
+      document.getElementById('headerSubtituloLoja').textContent = loja.subtitulo || 'Manutenção, Vendas & Estoque';
+      document.getElementById('cfgNomeLoja').value = loja.nome_loja || '';
+      document.getElementById('cfgSubtitulo').value = loja.subtitulo || '';
+      document.getElementById('cfgTelefone').value = loja.telefone || '';
+      document.getElementById('cfgCnpj').value = loja.cnpj || '';
+      document.getElementById('cfgStatusPlano').textContent = loja.status_assinatura || 'teste';
+      document.getElementById('cfgVencimentoPlano').textContent = venc ? venc.toLocaleDateString('pt-BR') : '-';
+      document.getElementById('bkpUserEmail').textContent = user.email;
+      document.getElementById('bkpLojaId').textContent = loja.id;
+
+      const banner = document.getElementById('bannerAssinatura');
+      if (venc) {
+        const diasRestantes = Math.ceil((venc - agora) / (1000 * 60 * 60 * 24));
+        if (loja.status_assinatura === 'teste' || diasRestantes <= 5) {
+          banner.classList.remove('hidden');
+          document.getElementById('bannerTexto').textContent = loja.status_assinatura === 'teste'
+            ? `🎉 Você está no período de teste grátis! Restam ${Math.max(0, diasRestantes)} dia(s).`
+            : `⚠️ Sua assinatura vence em ${Math.max(0, diasRestantes)} dia(s).`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      await carregarTudo();
+    }
+
+    function abrirModalPagamento() {
+      if (!currentLoja) {
+        toast('Faça login na loja antes de gerar o Pix.', 'erro');
+        return;
+      }
+      document.getElementById('pixModal').classList.remove('hidden');
+      gerarCobrancaPixReal();
+    }
+
+    function fecharModalPagamento() {
+      document.getElementById('pixModal').classList.add('hidden');
+    }
+
+    async function gerarCobrancaPixReal() {
+      const loadingEl = document.getElementById('pixLoading');
+      const errorEl = document.getElementById('pixErrorBox');
+      const contentEl = document.getElementById('pixContent');
+      const qrImg = document.getElementById('pixQrImg');
+      const qrFallback = document.getElementById('pixQrFallback');
+
+      loadingEl.classList.remove('hidden');
+      errorEl.classList.add('hidden');
+      contentEl.classList.add('hidden');
+
+      try {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session?.access_token) {
+          throw new Error('Sessão expirada. Entre novamente na conta.');
+        }
+
+        const resp = await fetch(CRIAR_PIX_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({
+            loja_id: currentLoja.id,
+            valor: 79.00,
+            email: currentUser?.email || ''
+          })
+        });
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data?.error || data?.message || `Falha ao gerar Pix (HTTP ${resp.status}).`);
+        }
+
+        const copiaCola = data.qr_code || data.copia_e_cola || data.pix_copia_e_cola || data.point_of_interaction?.transaction_data?.qr_code || '';
+        const qrBase64 = data.qr_code_base64 || data.point_of_interaction?.transaction_data?.qr_code_base64 || '';
+
+        document.getElementById('pixCopiaCola').value = copiaCola;
+        document.getElementById('pixValorInfo').textContent = `Valor: ${moeda(data.valor || 79)}`;
+
+        if (qrBase64) {
+          qrImg.src = qrBase64.startsWith('data:image') ? qrBase64 : `data:image/png;base64,${qrBase64}`;
+          qrImg.classList.remove('hidden');
+          qrFallback.classList.add('hidden');
+        } else {
+          qrImg.classList.add('hidden');
+          qrFallback.classList.remove('hidden');
+        }
+
+        loadingEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+      } catch (err) {
+        loadingEl.classList.add('hidden');
+        document.getElementById('pixErrorText').textContent = err.message || 'Erro ao chamar criar-pix.';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    async function copiarPixCodigo() {
+      const input = document.getElementById('pixCopiaCola');
+      if (!input.value) return;
+      try {
+        await navigator.clipboard.writeText(input.value);
+        toast('Código Pix copiado!');
+      } catch {
+        input.select();
+        document.execCommand('copy');
+        toast('Código Pix copiado!');
+      }
+    }
+
+    async function verificarLiberacaoAssinatura() {
+      if (!currentUser) return;
+      const btn = document.getElementById('btnVerificarPix');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      try {
+        await iniciarSessao(currentUser);
+        if (currentLoja && currentLoja.status_assinatura === 'ativo') {
+          fecharModalPagamento();
+          toast('Assinatura ativa! Loja liberada.');
+        } else {
+          toast('Ainda aguardando confirmação do webhook do Mercado Pago.', 'erro');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Já paguei / Verificar liberação';
+      }
+    }
+
+    async function salvarConfigLoja() {
+      if (!currentLoja) return;
+      const nome_loja = document.getElementById('cfgNomeLoja').value.trim();
+      const subtitulo = document.getElementById('cfgSubtitulo').value.trim();
+      const telefone = document.getElementById('cfgTelefone').value.trim();
+      const cnpj = document.getElementById('cfgCnpj').value.trim();
+      if (!nome_loja) return toast('O nome da loja é obrigatório.', 'erro');
+
+      const { error } = await db
+        .from('lojas')
+        .update({ nome_loja, subtitulo, telefone, cnpj })
+        .eq('id', currentLoja.id);
+
+      if (error) return toast('Erro ao salvar: ' + error.message, 'erro');
+      currentLoja = { ...currentLoja, nome_loja, subtitulo, telefone, cnpj };
+      document.getElementById('headerNomeLoja').textContent = nome_loja;
+      document.getElementById('headerSubtituloLoja').textContent = subtitulo || 'Manutenção, Vendas & Estoque';
+      toast('Dados da loja atualizados!');
+    }
+
+    function mudarAba(aba) {
+      ['dashboard', 'vendas', 'estoque', 'servicos', 'clientes', 'config', 'backup'].forEach(id => {
+        document.getElementById(`sec-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${id}`);
+        btn.classList.remove('border-blue-500', 'text-white', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-slate-400', 'font-medium');
+      });
+      document.getElementById(`sec-${aba}`).classList.remove('hidden');
+      const ativo = document.getElementById(`tab-${aba}`);
+      ativo.classList.remove('border-transparent', 'text-slate-400', 'font-medium');
+      ativo.classList.add('border-blue-500', 'text-white', 'font-semibold');
+    }
+
+    function setPeriodoFiltro(periodo) {
+      periodoFiltro = periodo;
+      document.getElementById('selectFiltroVendas').value = periodo;
+      document.querySelectorAll('.filtro-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const active = document.getElementById(`f-${periodo}`);
+      if (active) {
+        active.classList.remove('bg-slate-800', 'text-slate-300');
+        active.classList.add('bg-blue-600', 'text-white');
+      }
+      atualizarInterface();
+    }
+
+    function filtrarVendasPorPeriodo(lista) {
+      if (periodoFiltro === 'todos') return lista;
+      const refStr = document.getElementById('dataRefFiltro').value || hojeISO();
+      const [ry, rm, rd] = refStr.split('-').map(Number);
+      const ref = new Date(ry, rm - 1, rd);
+
+      return lista.filter(v => {
+        const d = new Date(v.criado_em);
+        if (periodoFiltro === 'dia') {
+          return d.getFullYear() === ry && d.getMonth() === (rm - 1) && d.getDate() === rd;
+        }
+        if (periodoFiltro === 'semana') {
+          const inicio = new Date(ref);
+          inicio.setDate(ref.getDate() - ref.getDay());
+          inicio.setHours(0,0,0,0);
+          const fim = new Date(inicio);
+          fim.setDate(inicio.getDate() + 6);
+          fim.setHours(23,59,59,999);
+          return d >= inicio && d <= fim;
+        }
+        if (periodoFiltro === 'mes') {
+          return d.getFullYear() === ry && d.getMonth() === (rm - 1);
+        }
+        if (periodoFiltro === 'ano') {
+          return d.getFullYear() === ry;
+        }
+        return true;
+      });
+    }
+
+    async function carregarTudo() {
+      if (!currentLoja) return;
+      const statusEl = document.getElementById('dbStatus');
+      try {
+        const [resProd, resCli, resServ, resVend] = await Promise.all([
+          db.from('produtos').select('*').eq('loja_id', currentLoja.id).order('nome', { ascending: true }),
+          db.from('clientes').select('*').eq('loja_id', currentLoja.id).order('nome', { ascending: true }),
+          db.from('servicos').select('*').eq('loja_id', currentLoja.id).order('criado_em', { ascending: false }),
+          db.from('vendas').select('*').eq('loja_id', currentLoja.id).order('criado_em', { ascending: false })
+        ]);
+        if (resProd.error) throw resProd.error;
+        if (resCli.error) throw resCli.error;
+        if (resServ.error) throw resServ.error;
+        if (resVend.error) throw resVend.error;
+
+        produtos = resProd.data || [];
+        clientes = resCli.data || [];
+        servicos = resServ.data || [];
+        vendas = resVend.data || [];
+
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Nuvem Conectada`;
+        atualizarInterface();
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> Erro de Conexão`;
+        toast('Erro ao carregar dados: ' + err.message, 'erro');
+      }
+    }
+
+    function atualizarInterface() {
+      renderizarDashboard();
+      renderizarSelectProdutos();
+      renderizarProdutos();
+      renderizarHistoricoVendas();
+      renderizarServicos();
+      renderizarClientes();
+    }
+
+    function calcularLucroServicoOS(s) {
+      const itens = Array.isArray(s.itens) ? s.itens : [];
+      if (itens.length > 0) {
+        return itens.reduce((acc, i) => {
+          if (typeof i.valor_servico === 'number' || (i.valor_servico !== undefined && i.valor_servico !== null && i.valor_servico !== '')) {
+            return acc + Number(i.valor_servico || 0);
+          }
+          return acc + Number(i.valor || 0);
+        }, 0);
+      }
+      return Number(s.valor_total || 0);
+    }
+
+    function obterVendasComServicosEntregues() {
+      const osEntregues = servicos
+        .filter(s => s.status === 'Entregue')
+        .map(s => {
+          const lucroServico = calcularLucroServicoOS(s);
+          return {
+            id: 'os_' + s.id,
+            origem_os_id: s.id,
+            is_os_entregue: true,
+            cliente_nome: `${s.cliente_nome} (OS/Serviço)`,
+            itens: [{
+              qtd: 1,
+              nome: `Serviço: ${s.aparelho || 'Manutenção'} (Lucro bruto serviço; peça/frete excluídos)`
+            }],
+            forma_pagamento: 'Serviço OS',
+            valor_total: lucroServico,
+            lucro_estimado: lucroServico,
+            criado_em: s.criado_em
+          };
+        });
+      return [...vendas, ...osEntregues].sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
+    }
+
+    function renderizarDashboard() {
+      const vendasConsolidadas = obterVendasComServicosEntregues();
+      const vendasFilt = filtrarVendasPorPeriodo(vendasConsolidadas);
+      const fat = vendasFilt.reduce((acc, v) => acc + Number(v.valor_total || 0), 0);
+      const luc = vendasFilt.reduce((acc, v) => acc + Number(v.lucro_estimado || 0), 0);
+      const entreguesLista = servicos.filter(s => s.status === 'Entregue');
+      const totOS = entreguesLista.reduce((acc, s) => acc + calcularLucroServicoOS(s), 0);
+      const valEst = produtos.reduce((acc, p) => acc + (Number(p.preco_custo || 0) * Number(p.estoque || 0)), 0);
+      const qtdEst = produtos.reduce((acc, p) => acc + Number(p.estoque || 0), 0);
+
+      document.getElementById('kpiFaturamento').textContent = moeda(fat);
+      document.getElementById('kpiQtdVendas').textContent = `${vendasFilt.length} venda(s) no período`;
+      document.getElementById('kpiLucro').textContent = moeda(luc);
+      document.getElementById('kpiServicos').textContent = moeda(totOS);
+      document.getElementById('kpiQtdServicos').textContent = `${entreguesLista.length} entregue(s) de ${servicos.length} OS`;
+      document.getElementById('kpiEstoqueValor').textContent = moeda(valEst);
+      document.getElementById('kpiEstoqueItens').textContent = `${qtdEst} unidade(s) em ${produtos.length} produto(s)`;
+
+      const baixos = produtos.filter(p => Number(p.estoque) <= Number(p.estoque_minimo || 1));
+      document.getElementById('badgeEstoqueBaixo').textContent = `${baixos.length} itens`;
+      const listaBaixo = document.getElementById('listaEstoqueBaixo');
+      listaBaixo.innerHTML = baixos.length === 0
+        ? `<p class="text-slate-500">Nenhum item com estoque crítico.</p>`
+        : baixos.map(p => `
+          <div class="flex justify-between items-center p-2.5 rounded-lg bg-[#090c12] border border-slate-800">
+            <div><p class="font-medium text-white">${p.nome}</p><p class="text-xs text-slate-400">${p.categoria || 'Geral'}</p></div>
+            <span class="px-2.5 py-1 rounded bg-red-500/20 text-red-400 font-bold text-xs">Restam: ${p.estoque}</span>
+          </div>`).join('');
+
+      const ultimas = vendasFilt.slice(0, 6);
+      const listaVendas = document.getElementById('listaUltimasVendas');
+      listaVendas.innerHTML = ultimas.length === 0
+        ? `<p class="text-slate-500">Nenhuma venda neste período.</p>`
+        : ultimas.map(v => `
+          <div class="flex justify-between items-center p-2.5 rounded-lg bg-[#090c12] border border-slate-800">
+            <div>
+              <p class="font-medium text-white">${v.cliente_nome || 'Consumidor Final'} <span class="text-xs text-slate-500">• ${v.forma_pagamento}</span></p>
+              <p class="text-xs text-slate-400">${dataFmt(v.criado_em)} — ${(v.itens || []).map(i => `${i.qtd}x ${i.nome}`).join(', ')}</p>
+            </div>
+            <span class="font-bold text-emerald-400">${moeda(v.valor_total)}</span>
+          </div>`).join('');
+    }
+
+    async function salvarProduto() {
+      if (!currentLoja) return;
+      const id = document.getElementById('prodId').value;
+      const nome = document.getElementById('prodNome').value.trim();
+      const categoria = document.getElementById('prodCategoria').value.trim() || 'Geral';
+      const preco_custo = parseFloat(document.getElementById('prodCusto').value) || 0;
+      const preco_venda = parseFloat(document.getElementById('prodVenda').value) || 0;
+      const estoque = parseInt(document.getElementById('prodEstoque').value) || 0;
+      const estoque_minimo = parseInt(document.getElementById('prodMinimo').value) || 1;
+      if (!nome) return toast('Informe o nome do produto.', 'erro');
+      const payload = { nome, categoria, preco_custo, preco_venda, estoque, estoque_minimo, loja_id: currentLoja.id };
+      const res = id ? await db.from('produtos').update(payload).eq('id', id) : await db.from('produtos').insert([payload]);
+      if (res.error) return toast('Erro ao salvar produto: ' + res.error.message, 'erro');
+      toast(id ? 'Produto atualizado na nuvem!' : 'Produto cadastrado na nuvem!');
+      limparFormProduto();
+      await carregarTudo();
+    }
+
+    function editarProduto(id) {
+      const p = produtos.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('prodId').value = p.id;
+      document.getElementById('prodNome').value = p.nome;
+      document.getElementById('prodCategoria').value = p.categoria || '';
+      document.getElementById('prodCusto').value = p.preco_custo;
+      document.getElementById('prodVenda').value = p.preco_venda;
+      document.getElementById('prodEstoque').value = p.estoque;
+      document.getElementById('prodMinimo').value = p.estoque_minimo ?? 1;
+      document.getElementById('tituloFormProduto').textContent = 'Editando Produto: ' + p.nome;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limparFormProduto() {
+      ['prodId','prodNome','prodCategoria','prodCusto','prodVenda','prodEstoque'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('prodMinimo').value = '1';
+      document.getElementById('tituloFormProduto').textContent = 'Cadastrar / Editar Produto';
+    }
+
+    async function excluirProduto(id) {
+      if (!confirm('Deseja excluir este produto do estoque?')) return;
+      const { error } = await db.from('produtos').delete().eq('id', id);
+      if (error) return toast('Erro ao excluir: ' + error.message, 'erro');
+      toast('Produto excluído.');
+      await carregarTudo();
+    }
+
+    function renderizarProdutos() {
+      const filtro = (document.getElementById('buscaProduto').value || '').toLowerCase();
+      const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(filtro) || (p.categoria || '').toLowerCase().includes(filtro));
+      const tbody = document.getElementById('produtosTbody');
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhum produto encontrado.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtrados.map(p => {
+        const lucroUnit = Number(p.preco_venda) - Number(p.preco_custo);
+        const baixo = Number(p.estoque) <= Number(p.estoque_minimo || 1);
+        return `
+          <tr class="hover:bg-slate-900/50">
+            <td class="px-4 py-3 font-medium text-white">${p.nome}</td>
+            <td class="px-4 py-3 text-slate-400">${p.categoria || 'Geral'}</td>
+            <td class="px-4 py-3 text-slate-300">${moeda(p.preco_custo)}</td>
+            <td class="px-4 py-3 font-semibold text-white">${moeda(p.preco_venda)}</td>
+            <td class="px-4 py-3 text-emerald-400 font-medium">${moeda(lucroUnit)}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${baixo ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/15 text-blue-300'}">${p.estoque} un</span></td>
+            <td class="px-4 py-3 text-right space-x-2">
+              <button onclick="editarProduto('${p.id}')" class="text-xs text-blue-400 hover:underline">Editar</button>
+              <button onclick="excluirProduto('${p.id}')" class="text-xs text-red-400 hover:underline">Excluir</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderizarSelectProdutos() {
+      document.getElementById('vendaProdutoSelect').innerHTML = `<option value="">Selecione um produto...</option>` +
+        produtos.map(p => `<option value="${p.id}">${p.nome} — ${moeda(p.preco_venda)} (Estoque: ${p.estoque})</option>`).join('');
+    }
+
+    function adicionarItemCarrinho() {
+      const prodId = document.getElementById('vendaProdutoSelect').value;
+      const qtd = parseInt(document.getElementById('vendaQtd').value) || 1;
+      if (!prodId) return toast('Selecione um produto primeiro.', 'erro');
+      const prod = produtos.find(p => p.id === prodId);
+      if (!prod) return;
+      const ja = carrinho.find(c => c.id === prodId);
+      const qtdTotal = (ja ? ja.qtd : 0) + qtd;
+      if (qtdTotal > prod.estoque) return toast(`Estoque insuficiente! Disponível: ${prod.estoque} un.`, 'erro');
+      if (ja) ja.qtd = qtdTotal;
+      else carrinho.push({ id: prod.id, nome: prod.nome, preco_custo: Number(prod.preco_custo), preco_venda: Number(prod.preco_venda), qtd });
+      document.getElementById('vendaQtd').value = 1;
+      renderizarCarrinho();
+    }
+
+    function removerItemCarrinho(idx) { carrinho.splice(idx, 1); renderizarCarrinho(); }
+
+    function renderizarCarrinho() {
+      const tbody = document.getElementById('carrinhoTbody');
+      if (carrinho.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Carrinho vazio</td></tr>`;
+        document.getElementById('carrinhoTotal').textContent = 'R$ 0,00';
+        document.getElementById('carrinhoLucro').textContent = 'R$ 0,00';
+        return;
+      }
+      let total = 0, lucro = 0;
+      tbody.innerHTML = carrinho.map((item, idx) => {
+        const sub = item.preco_venda * item.qtd;
+        total += sub;
+        lucro += (item.preco_venda - item.preco_custo) * item.qtd;
+        return `<tr>
+          <td class="px-4 py-2.5 text-white font-medium">${item.nome}</td>
+          <td class="px-4 py-2.5">${item.qtd}</td>
+          <td class="px-4 py-2.5">${moeda(item.preco_venda)}</td>
+          <td class="px-4 py-2.5 font-semibold text-white">${moeda(sub)}</td>
+          <td class="px-4 py-2.5 text-right"><button onclick="removerItemCarrinho(${idx})" class="text-xs text-red-400 hover:underline">Remover</button></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('carrinhoTotal').textContent = moeda(total);
+      document.getElementById('carrinhoLucro').textContent = moeda(lucro);
+    }
+
+    async function finalizarVenda() {
+      if (!currentLoja) return;
+      if (carrinho.length === 0) return toast('Adicione ao menos um item ao carrinho.', 'erro');
+      const btn = document.getElementById('btnFinalizarVenda');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      try {
+        const cliente_nome = document.getElementById('vendaCliente').value.trim() || 'Consumidor Final';
+        const forma_pagamento = document.getElementById('vendaPagamento').value;
+        const dataStr = document.getElementById('vendaData').value || hojeISO();
+        const criado_em = new Date(dataStr + 'T12:00:00').toISOString();
+        const valor_total = carrinho.reduce((acc, i) => acc + (i.preco_venda * i.qtd), 0);
+        const lucro_estimado = carrinho.reduce((acc, i) => acc + ((i.preco_venda - i.preco_custo) * i.qtd), 0);
+
+        const { error: errVenda } = await db.from('vendas').insert([{
+          cliente_nome, itens: carrinho, valor_total, lucro_estimado, forma_pagamento, criado_em, loja_id: currentLoja.id
+        }]);
+        if (errVenda) throw errVenda;
+
+        for (const item of carrinho) {
+          const prodAtual = produtos.find(p => p.id === item.id);
+          if (prodAtual) {
+            const novoEstoque = Math.max(0, Number(prodAtual.estoque) - Number(item.qtd));
+            await db.from('produtos').update({ estoque: novoEstoque }).eq('id', item.id);
+          }
+        }
+        carrinho = [];
+        document.getElementById('vendaCliente').value = '';
+        renderizarCarrinho();
+        toast('Venda registrada e estoque atualizado!');
+        await carregarTudo();
+      } catch (err) {
+        toast('Erro ao registrar venda: ' + err.message, 'erro');
+      } finally {
+        btn.disabled = false; btn.textContent = '✅ Finalizar Venda e Salvar';
+      }
+    }
+
+    async function excluirVenda(id) {
+      if (!confirm('Excluir este registro de venda?')) return;
+      const { error } = await db.from('vendas').delete().eq('id', id);
+      if (error) return toast('Erro ao excluir venda: ' + error.message, 'erro');
+      toast('Venda excluída.');
+      await carregarTudo();
+    }
+
+    function renderizarHistoricoVendas() {
+      const tbody = document.getElementById('historicoVendasTbody');
+      const vendasConsolidadas = obterVendasComServicosEntregues();
+      const filt = filtrarVendasPorPeriodo(vendasConsolidadas);
+      const tot = filt.reduce((a, v) => a + Number(v.valor_total || 0), 0);
+      const luc = filt.reduce((a, v) => a + Number(v.lucro_estimado || 0), 0);
+      document.getElementById('resumoFiltroVendas').textContent = `${filt.length} registro(s) (inclui OS Entregues) | Total: ${moeda(tot)} | Lucro: ${moeda(luc)}`;
+      if (filt.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhuma venda neste período.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filt.map(v => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="px-4 py-3 text-slate-400">${dataFmt(v.criado_em)}</td>
+          <td class="px-4 py-3 text-white font-medium">${v.cliente_nome || 'Consumidor Final'}</td>
+          <td class="px-4 py-3 text-slate-300 text-xs">${(v.itens || []).map(i => `${i.qtd}x ${i.nome}`).join(', ')}</td>
+          <td class="px-4 py-3 text-slate-300">${v.forma_pagamento}</td>
+          <td class="px-4 py-3 font-bold text-white">${moeda(v.valor_total)}</td>
+          <td class="px-4 py-3 text-emerald-400 font-medium">${moeda(v.lucro_estimado)}</td>
+          <td class="px-4 py-3 text-right">
+            ${v.is_os_entregue
+              ? `<button onclick="mudarAba('servicos')" class="text-xs text-blue-400 hover:underline">Ver OS</button>`
+              : `<button onclick="excluirVenda('${v.id}')" class="text-xs text-red-400 hover:underline">Excluir</button>`
+            }
+          </td>
+        </tr>`).join('');
+    }
+
+    function adicionarItemOS() {
+      const desc = document.getElementById('osItemDesc').value.trim();
+      const valor_peca = parseFloat(document.getElementById('osItemPeca').value) || 0;
+      const valor_extra = parseFloat(document.getElementById('osItemExtra').value) || 0;
+      const valor_servico = parseFloat(document.getElementById('osItemServico').value) || 0;
+      if (!desc) return toast('Descreva a peça ou serviço.', 'erro');
+      const valor = valor_peca + valor_extra + valor_servico;
+      itensOS.push({ desc, valor_peca, valor_extra, valor_servico, valor });
+      ['osItemDesc','osItemPeca','osItemExtra','osItemServico'].forEach(i => document.getElementById(i).value = '');
+      renderizarItensOS();
+    }
+
+    function removerItemOS(idx) { itensOS.splice(idx, 1); renderizarItensOS(); }
+
+    function renderizarItensOS() {
+      const lista = document.getElementById('osItensLista');
+      const total = itensOS.reduce((acc, i) => acc + i.valor, 0);
+      document.getElementById('osTotalDisplay').textContent = moeda(total);
+      if (itensOS.length === 0) {
+        lista.innerHTML = `<p class="text-xs text-slate-500">Nenhuma peça ou serviço adicionado ainda.</p>`;
+        return;
+      }
+      lista.innerHTML = itensOS.map((item, idx) => `
+        <div class="flex flex-wrap justify-between items-center gap-2 bg-[#06080d] px-3 py-2 rounded border border-slate-800">
+          <div>
+            <p class="text-slate-200 font-medium">${item.desc}</p>
+            <p class="text-[11px] text-slate-400">Peça: ${moeda(item.valor_peca)} • Extras: ${moeda(item.valor_extra)} • Serviço: ${moeda(item.valor_servico)}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-emerald-400">${moeda(item.valor)}</span>
+            <button onclick="removerItemOS(${idx})" class="text-xs text-red-400 hover:underline">✕</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function salvarOS() {
+      if (!currentLoja) return;
+      const cliente_nome = document.getElementById('osCliente').value.trim();
+      const cliente_telefone = document.getElementById('osTelefone').value.trim();
+      const aparelho = document.getElementById('osAparelho').value.trim();
+      const relato = document.getElementById('osDefeito').value.trim();
+      const cpf_cnpj = document.getElementById('osCpfCnpj').value.trim();
+      const status = document.getElementById('osStatus').value;
+      if (!cliente_nome || !aparelho) return toast('Informe o nome do cliente e o aparelho.', 'erro');
+      const defeito = cpf_cnpj ? `[CPF/CNPJ: ${cpf_cnpj}] ${relato}` : relato;
+      const valor_total = itensOS.reduce((acc, i) => acc + i.valor, 0);
+      const { error } = await db.from('servicos').insert([{
+        cliente_nome, cliente_telefone, aparelho, defeito, itens: itensOS, valor_total, status, loja_id: currentLoja.id
+      }]);
+      if (error) return toast('Erro ao salvar OS: ' + error.message, 'erro');
+      ['osCliente','osTelefone','osAparelho','osDefeito','osCpfCnpj'].forEach(i => document.getElementById(i).value = '');
+      itensOS = [];
+      renderizarItensOS();
+      toast('Orçamento / OS salvo na nuvem!');
+      await carregarTudo();
+    }
+
+    async function atualizarStatusOS(id, novoStatus) {
+      const { error } = await db.from('servicos').update({ status: novoStatus }).eq('id', id);
+      if (error) return toast('Erro ao atualizar status.', 'erro');
+      toast('Status atualizado!');
+      await carregarTudo();
+    }
+
+    async function excluirOS(id) {
+      if (!confirm('Excluir este orçamento / OS?')) return;
+      const { error } = await db.from('servicos').delete().eq('id', id);
+      if (error) return toast('Erro ao excluir OS.', 'erro');
+      toast('OS excluída.');
+      await carregarTudo();
+    }
+
+    function imprimirPDFOrcamento(id) {
+      const s = servicos.find(x => x.id === id);
+      if (!s || !currentLoja) return;
+      const ocultar = document.getElementById('osOcultarDetalhes').checked;
+      const numOrc = String(servicos.length - servicos.indexOf(s)).padStart(2, '0');
+      const cpfMatch = (s.defeito || '').match(/\[CPF\/CNPJ:\s*([^\]]+)\]/);
+      const cpfCnpj = cpfMatch ? cpfMatch[1] : '-';
+      const relatoLimpo = (s.defeito || '').replace(/\[CPF\/CNPJ:[^\]]+\]\s*/, '');
+
+      const linhasItens = (s.itens || []).map(i => `
+        <tr>
+          <td style="padding:8px;border:1px solid #cbd5e1;">
+            <strong>${i.desc}</strong>
+            ${!ocultar ? `<div style="font-size:11px;color:#475569;">Peça: ${moeda(i.valor_peca)} | Extras: ${moeda(i.valor_extra)} | Serviço: ${moeda(i.valor_servico)}</div>` : ''}
+          </td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">1</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;">${ocultar ? 'Incluso no total' : moeda(i.valor)}</td>
+        </tr>`).join('');
+
+      const w = window.open('', '_blank');
+      w.document.write(`<!DOCTYPE html>
+      <html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento Nº ${numOrc} - ${currentLoja.nome_loja}</title>
+      <style>
+        body { font-family: Arial, sans-serif; color: #0f172a; margin: 24px; font-size: 13px; }
+        .header { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid #1d4ed8; padding-bottom: 12px; margin-bottom: 16px; }
+        table { width:100%; border-collapse: collapse; margin-top: 10px; }
+        th { background:#0f172a; color:#fff; padding:8px; border:1px solid #0f172a; font-size:12px; }
+        .box { background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:6px; margin-top:12px; }
+        .sig { display:flex; justify-content:space-between; margin-top:50px; text-align:center; }
+        .sig div { width:45%; border-top:1px solid #0f172a; padding-top:6px; font-size:12px; }
+        @media print { .no-print { display:none; } }
+      </style></head><body>
+        <div class="no-print" style="margin-bottom:16px;text-align:right;">
+          <button onclick="window.print()" style="padding:8px 16px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🖨️ Imprimir / Salvar em PDF</button>
+        </div>
+        <div class="header">
+          <div>
+            <div style="font-size:22px;font-weight:900;">${currentLoja.nome_loja}</div>
+            <div style="font-size:11px;letter-spacing:0.5px;color:#475569;font-weight:bold;">${currentLoja.subtitulo || 'Manutenção, Vendas & Estoque'}</div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div style="font-size:16px;font-weight:bold;color:#1d4ed8;">ORÇAMENTO DE SERVIÇO</div>
+            <div><strong>Orçamento Nº:</strong> ${numOrc} &nbsp;|&nbsp; <strong>Data:</strong> ${dataFmt(s.criado_em)}</div>
+            ${currentLoja.telefone ? `<div><strong>Telefone / WhatsApp:</strong> ${currentLoja.telefone}</div>` : ''}
+            ${currentLoja.cnpj ? `<div><strong>CNPJ:</strong> ${currentLoja.cnpj}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="font-weight:bold;margin-bottom:6px;color:#1d4ed8;">DADOS DO CLIENTE</div>
+          <div><strong>Nome / Razão Social:</strong> ${s.cliente_nome}</div>
+          <div><strong>CPF/CNPJ:</strong> ${cpfCnpj} &nbsp;|&nbsp; <strong>Telefone / WhatsApp:</strong> ${s.cliente_telefone || '-'}</div>
+          <div><strong>Aparelho / Modelo:</strong> ${s.aparelho || '-'}</div>
+          ${relatoLimpo ? `<div style="margin-top:4px;"><strong>Relato do Cliente:</strong> ${relatoLimpo}</div>` : ''}
+        </div>
+
+        <table>
+          <thead><tr><th style="text-align:left;">DESCRIÇÃO DO SERVIÇO OU PEÇAS</th><th style="width:70px;">QTD</th><th style="width:140px;text-align:right;">VALOR (R$)</th></tr></thead>
+          <tbody>
+            ${linhasItens}
+            <tr style="background:#e2e8f0;font-size:14px;">
+              <td colspan="2" style="padding:10px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;">TOTAL DO ORÇAMENTO:</td>
+              <td style="padding:10px;border:1px solid #cbd5e1;text-align:right;font-weight:900;color:#0f172a;">${moeda(s.valor_total)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="box" style="font-size:11px;line-height:1.5;">
+          <div style="font-weight:bold;margin-bottom:4px;">INFORMAÇÕES IMPORTANTES SOBRE O ORÇAMENTO</div>
+          • Os valores apresentados já incluem o custo das peças, mão de obra e insumos técnicos.<br>
+          • Orçamentos aprovados em dias diferentes da cotação podem sofrer reajustes conforme fornecedores.<br>
+          • Pagamentos parcelados no cartão de crédito podem incluir taxas da maquineta.
+        </div>
+
+        <div class="sig">
+          <div>Assinatura da Loja (${currentLoja.nome_loja})</div>
+          <div>Aprovação do Cliente (Data e Assinatura)</div>
+        </div>
+      </body></html>`);
+      w.document.close();
+    }
+
+    function renderizarServicos() {
+      const tbody = document.getElementById('servicosTbody');
+      if (servicos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhuma Ordem de Serviço registrada.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = servicos.map(s => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="px-4 py-3 text-slate-400">${dataFmt(s.criado_em)}</td>
+          <td class="px-4 py-3"><p class="font-medium text-white">${s.cliente_nome}</p><p class="text-xs text-slate-500">${s.cliente_telefone || ''}</p></td>
+          <td class="px-4 py-3"><p class="font-medium text-slate-200">${s.aparelho || '-'}</p><p class="text-xs text-slate-400">${s.defeito || ''}</p></td>
+          <td class="px-4 py-3 text-xs text-slate-300">${(s.itens || []).map(i => `${i.desc} (${moeda(i.valor)})`).join(', ') || '-'}</td>
+          <td class="px-4 py-3 font-bold text-emerald-400">
+            ${moeda(s.valor_total)}
+            ${s.status === 'Entregue' ? `<div class="text-[11px] text-blue-300 font-normal">Venda/Lucro: ${moeda(calcularLucroServicoOS(s))}</div>` : ''}
+          </td>
+          <td class="px-4 py-3">
+            <select onchange="atualizarStatusOS('${s.id}', this.value)" class="input-dark rounded px-2 py-1 text-xs">
+              ${['Orçamento', 'Em Manutenção', 'Pronto', 'Entregue'].map(st => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+            <button onclick="imprimirPDFOrcamento('${s.id}')" class="text-xs text-sky-400 hover:underline font-semibold">📄 PDF</button>
+            <button onclick="excluirOS('${s.id}')" class="text-xs text-red-400 hover:underline">Excluir</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    async function salvarCliente() {
+      if (!currentLoja) return;
+      const nome = document.getElementById('cliNome').value.trim();
+      const telefone = document.getElementById('cliTelefone').value.trim();
+      const observacoes = document.getElementById('cliObs').value.trim();
+      if (!nome) return toast('Informe o nome do cliente.', 'erro');
+      const { error } = await db.from('clientes').insert([{ nome, telefone, observacoes, loja_id: currentLoja.id }]);
+      if (error) return toast('Erro ao salvar cliente: ' + error.message, 'erro');
+      ['cliNome','cliTelefone','cliObs'].forEach(i => document.getElementById(i).value = '');
+      toast('Cliente cadastrado!');
+      await carregarTudo();
+    }
+
+    async function excluirCliente(id) {
+      if (!confirm('Excluir este cliente?')) return;
+      const { error } = await db.from('clientes').delete().eq('id', id);
+      if (error) return toast('Erro ao excluir cliente.', 'erro');
+      toast('Cliente excluído.');
+      await carregarTudo();
+    }
+
+    function renderizarClientes() {
+      const tbody = document.getElementById('clientesTbody');
+      if (clientes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Nenhum cliente cadastrado.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = clientes.map(c => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="px-4 py-3 font-medium text-white">${c.nome}</td>
+          <td class="px-4 py-3 text-slate-300">${c.telefone || '-'}</td>
+          <td class="px-4 py-3 text-slate-400">${c.observacoes || '-'}</td>
+          <td class="px-4 py-3 text-right"><button onclick="excluirCliente('${c.id}')" class="text-xs text-red-400 hover:underline">Excluir</button></td>
+        </tr>`).join('');
+    }
+
+    function exportarBackup() {
+      if (!currentLoja) return;
+      const dados = { sistema: "E'MD Gestão", loja: currentLoja.nome_loja, exportado_em: new Date().toISOString(), produtos, clientes, servicos, vendas };
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_emd_gestao_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Backup JSON baixado com sucesso!');
+    }
+
+    async function importarBackup(event) {
+      if (!currentLoja) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const dados = JSON.parse(await file.text());
+        for (const tab of ['produtos','clientes','servicos','vendas']) {
+          if (dados[tab]?.length) {
+            const limpos = dados[tab].map(({ id, criado_em, ...resto }) => ({ ...resto, loja_id: currentLoja.id }));
+            await db.from(tab).insert(limpos);
+          }
+        }
+        toast('Backup restaurado na sua loja com sucesso!');
+        await carregarTudo();
+      } catch (err) {
+        toast('Erro ao importar backup: ' + err.message, 'erro');
+      } finally { event.target.value = ''; }
+    }
+
+    (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) {
+        await iniciarSessao(session.user);
+      }
+    })();
+  </script>
+</body>
+</html>
